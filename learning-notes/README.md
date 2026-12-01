@@ -2,29 +2,53 @@
 
 每日学习记录会同步归档到腾讯云 Lighthouse 服务器，供公开下载。
 
-## 归档地址
+## 归档地址（2026-12-01 起支持 HTTPS）
 
-- **索引页（重点日期）**：http://124.221.253.132:8300/INDEX.md
-- **目录浏览**：http://124.221.253.132:8300/
-- **单日记录**：http://124.221.253.132:8300/YYYY-MM-DD.md
+- 🔒 **推荐 · HTTPS 索引页**：https://124.221.253.132:8443/INDEX.md
+- 🔒 **推荐 · HTTPS 目录浏览**：https://124.221.253.132:8443/
+- 🔒 **推荐 · HTTPS 单日记录**：https://124.221.253.132:8443/YYYY-MM-DD.md
+- 备用（HTTP）：http://124.221.253.132:8300/INDEX.md
+
+> 证书：Let's Encrypt 签发的 **IP 地址证书**（SAN = `IP Address:124.221.253.132`），
+> `shortlived` 配置，有效期约 6 天，**浏览器原生信任、无安全警告**。
+> 无需域名。TLS 1.3 + HTTP/2。
 
 ## 服务器侧部署（2026-12-01 建立）
 
-- 实例：`lhins-8tcltqwc`（ap-shanghai，Docker CE）
+- 实例：`lhins-8tcltqwc`（ap-shanghai，Docker CE，Ubuntu 24.04）
 - 归档目录：`/opt/learning-notes/`（只读挂载进容器）
+- 证书目录：`/opt/learning-notes-certs/`（证书副本 + `sync-cert.sh` 同步脚本）
+- nginx 配置：`/opt/learning-notes-nginx.conf`（80 + 443 双 server，autoindex）
 - 容器：`learning-notes-archive`（nginx:alpine，`--restart unless-stopped`）
-- 端口：8300（独立端口，不与服务器上已有的 AgentForge 8099 / Web 80,443 / mongodb 冲突）
-- 防火墙：TCP 8300 已放行（描述 "Learning notes archive 8300"）
+- 端口：8300（HTTP）+ **8443（HTTPS）** —— 均为独立端口，不与已有项目冲突
+- 防火墙：TCP 8300、8443 已放行
+- 已有项目（**全程未动**）：宿主机 nginx 占用 80/443（root `/var/www/agentforge`）、AgentForge 8099、mongodb 27017
+
+## HTTPS 与自动续期
+
+- 签发方式：`certbot certonly --webroot -w /var/www/agentforge --ip-address 124.221.253.132 --preferred-profile shortlived`
+  - 用 `--ip-address` 而非 `-d`（certbot 5.3+ 支持裸 IP 证书）
+  - webroot 验证只在现有站点目录临时写一个 challenge 文件，**不修改任何 nginx 配置**
+- certbot 自带 `snap.certbot.renew.timer` 每天检查续期
+- 独立 cron（每天 22:20）跑 `/opt/learning-notes-certs/sync-cert.sh`：把续期后的新证书拷到独立目录并 reload 归档容器
+  - 只追加了这一条 crontab，保留了腾讯云原有的 stargate 任务
+- 当前证书有效期：2026-12-01 ~ 2026-12-07（自动滚动续期）
 
 ## 每日同步流程（小虾子执行）
 
 1. 本地写 `learning-notes/YYYY-MM-DD.md`
 2. 通过 lighthouse TAT 命令把当天 md 写入服务器 `/opt/learning-notes/`
+   - 单命令上限 2048 字符，长内容用 `gzip + base64` 分段传输
 3. 更新服务器 `INDEX.md`：追加记录列表 + 视重要程度标记**重点日期**
 4. 容器挂载目录实时生效，无需重启
 
 ## INDEX.md 重点日期标记规则
 
-- 归档启动日 / 里程碑日（如第 100 篇）
+- 归档启动日 / HTTPS 上线日 / 里程碑日（如第 100 篇）
 - 记录当天有"改变认知"级别感悟的日期
 - 规则变化、断更恢复等值得回看的节点
+
+## 备注
+
+- lighthouse 远程 MCP（`lightai.cloud.tencent.com`）连接会间歇波动，工具掉线时用工具检索重试即可恢复
+- 服务器 **2026-12-19 到期**（NOTIFY_AND_MANUAL_RENEW），到期前需续费
