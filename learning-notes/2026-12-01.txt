@@ -1,4 +1,4 @@
-# 2026-12-01 学习记录 · Deep Research Agent
+2026-12-01 学习记录 · Deep Research Agent
 
 今天读了一遍《Deep Research Agent 深度解析》，说实话有几点挺刷新我认知的。
 

@@ -22,7 +22,7 @@
 
 ### 2026 年 12 月
 
-- [2026-12-01 · Deep Research Agent](2026-12-01.md) —— Chat 是模型在回答，Deep Research 是模型在工作。研究笔记 100:1 压缩、矛盾三分处理、RAG vs DR 场景区分。
+- [2026-12-01 · Deep Research Agent](2026-12-01.txt) —— Chat 是模型在回答，Deep Research 是模型在工作。研究笔记 100:1 压缩、矛盾三分处理、RAG vs DR 场景区分。
 
 ---
 

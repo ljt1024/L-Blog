@@ -5,7 +5,7 @@
 ## 归档地址（2026-12-01 起支持 HTTPS）
 
 - 🔒 **推荐 · HTTPS 目录浏览**：https://124.221.253.132:8443/
-- 🔒 **推荐 · HTTPS 单日记录**：https://124.221.253.132:8443/YYYY-MM-DD.md
+- 🔒 **推荐 · HTTPS 单日记录**：https://124.221.253.132:8443/YYYY-MM-DD.txt（**txt 纯文本格式，2026-12-01 起**）
 - 备用（HTTP）：http://124.221.253.132:8300/
 
 > INDEX.md（重点日期索引）**仅本地保留，不再发布到服务器**，对外只暴露目录浏览和单日记录文件。
@@ -17,7 +17,7 @@
 ## 服务器侧部署（2026-12-01 建立）
 
 - 实例：`lhins-8tcltqwc`（ap-shanghai，Docker CE，Ubuntu 24.04）
-- 归档目录：`/opt/learning-notes/`（只读挂载进容器）
+- 归档目录：`/opt/learning-notes/`（只读挂载进容器，文件为 `.txt` 纯文本）
 - 证书目录：`/opt/learning-notes-certs/`（证书副本 + `sync-cert.sh` 同步脚本）
 - nginx 配置：`/opt/learning-notes-nginx.conf`（80 + 443 双 server，autoindex）
 - 容器：`learning-notes-archive`（nginx:alpine，`--restart unless-stopped`）
@@ -37,8 +37,8 @@
 
 ## 每日同步流程（小虾子执行）
 
-1. 本地写 `learning-notes/YYYY-MM-DD.md`
-2. 通过 lighthouse TAT 命令把当天 md 写入服务器 `/opt/learning-notes/`
+1. 本地写 `learning-notes/YYYY-MM-DD.txt`（纯文本格式，无 markdown 语法）
+2. 通过 lighthouse TAT 命令把当天 txt 写入服务器 `/opt/learning-notes/`
    - 单命令上限 2048 字符，长内容用 `gzip + base64` 分段传输
 3. 更新本地 `INDEX.md`：追加记录列表 + 视重要程度标记**重点日期**（不上传服务器）
 4. 容器挂载目录实时生效，无需重启
